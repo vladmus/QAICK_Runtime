@@ -10,10 +10,6 @@
   "engines": {
     "node": ">=20"
   },
-  "publishConfig": {
-    "access": "public",
-    "tag": "latest"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vladmus/QAICK_Runtime.git"
@@ -33,11 +29,18 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@qaick/executor": "file:../QAICK_Executor"
+    "@qaick/executor": "file:local-packages/qaick-executor-0.4.15.tgz"
   },
   "devDependencies": {
-    "@qaick/http-executor": "0.2.30",
+    "@qaick/http-executor": "file:local-packages/qaick-http-executor-0.2.30.tgz",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "@qaick/contract": "file:local-packages/qaick-contract-0.7.7.tgz"
+  },
+  "private": true,
+  "overrides": {
+    "@qaick/contract": "$@qaick/contract",
+    "@qaick/executor": "$@qaick/executor",
+    "@qaick/http-executor": "$@qaick/http-executor"
   }
 }
