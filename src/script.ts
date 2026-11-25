@@ -1,6 +1,6 @@
 import type { ActionExecutor, ActionExecutionContext } from '@qaick/executor';
 
-export const SCRIPT_TIMEOUT_MS = 1_000;
+export const SCRIPT_TIMEOUT_MS = 60_000;
 export const MAX_SCRIPT_SOURCE_LENGTH = 20_000;
 export const MAX_SCRIPT_JSON_SIZE = 100_000;
 export interface ScriptJob { source: string; inputs: Record<string, unknown>; outputNames: string[] }
@@ -70,6 +70,9 @@ export class ScriptActionExecutor implements ActionExecutor {
   constructor(private readonly backend?: ScriptBackend) {}
   supports(action: string): boolean { return action.startsWith('script.'); }
   execute(context: ActionExecutionContext): Promise<{outputs: Record<string, unknown>}> {
+    const timeoutMs = context.step.adapterConfig?.timeoutMs === undefined ? SCRIPT_TIMEOUT_MS : context.step.adapterConfig.timeoutMs;
+    if (typeof timeoutMs!=='number'||!Number.isInteger(timeoutMs)||timeoutMs<=0||timeoutMs>2_147_483_647) return Promise.reject(failure('SCRIPT_INVALID_TIMEOUT', 'Script timeout must be a positive whole number of milliseconds, at most 2147483647.'));
+    const timeoutFailure = () => failure('SCRIPT_TIMEOUT', `Script exceeded ${timeoutMs} ms execution limit.`);
     // Deadline includes validation, backend startup, dispatch and result validation.
     const accepted = Date.now();
     return new Promise((resolve, reject) => {
@@ -84,7 +87,7 @@ export class ScriptActionExecutor implements ActionExecutor {
         if (error) reject(error); else resolve({outputs:value!});
       };
       const abort = () => finish(failure('ACTION_CANCELLED', 'Script cancelled by execution session.'));
-      const timer = setTimeout(() => finish(failure('SCRIPT_TIMEOUT', 'Script exceeded 1000 ms execution limit.')), SCRIPT_TIMEOUT_MS);
+      const timer = setTimeout(() => finish(timeoutFailure()), timeoutMs);
       context.signal.addEventListener('abort', abort, {once:true});
       if (context.signal.aborted) { abort(); return; }
       const config = context.step.adapterConfig;
@@ -101,7 +104,7 @@ export class ScriptActionExecutor implements ActionExecutor {
         if (settled) return;
         const issue = scriptResultIssue(value, job.outputNames);
         if (context.signal.aborted) { abort(); return; }
-        if (Date.now() - accepted >= SCRIPT_TIMEOUT_MS) { finish(failure('SCRIPT_TIMEOUT', 'Script exceeded 1000 ms execution limit.')); return; }
+        if (Date.now() - accepted >= timeoutMs) { finish(timeoutFailure()); return; }
         if (issue) finish(failure('SCRIPT_INVALID_OUTPUT', issue));
         else finish(undefined, structuredClone(value) as Record<string, unknown>);
       }, error => finish(failure(typeof error?.code === 'string' ? error.code : 'SCRIPT_FAILED', typeof error?.message === 'string' ? error.message : String(error))));

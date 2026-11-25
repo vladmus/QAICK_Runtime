@@ -21,13 +21,41 @@ describe('shared script adapter',()=>{
   vi.useFakeTimers();let signal:AbortSignal|undefined;let release:(v:unknown)=>void=()=>{};
   const adapter=new ScriptActionExecutor((_job,s)=>{signal=s;return new Promise(resolve=>release=resolve);});
   const promise=adapter.execute(context());const rejected=expect(promise).rejects.toMatchObject({code:'SCRIPT_TIMEOUT'});
-  await vi.advanceTimersByTimeAsync(1000);await rejected;expect(signal!.aborted).toBe(true);release({value:99});await Promise.resolve();vi.useRealTimers();
+  await vi.advanceTimersByTimeAsync(59_999);expect(signal!.aborted).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);await rejected;expect(signal!.aborted).toBe(true);release({value:99});await Promise.resolve();vi.useRealTimers();
+ });
+ it.each([25,2500])('uses the configured %i ms deadline including backend startup',async timeoutMs=>{
+  vi.useFakeTimers();try{
+   let signal:AbortSignal|undefined;const adapter=new ScriptActionExecutor((_job,s)=>{signal=s;return new Promise(()=>{});});
+   const original=context();const input={...original,step:{...original.step,adapterConfig:{...original.step.adapterConfig,timeoutMs}}};
+   const result=adapter.execute(input);const rejected=expect(result).rejects.toMatchObject({code:'SCRIPT_TIMEOUT',message:`Script exceeded ${timeoutMs} ms execution limit.`});
+   await vi.advanceTimersByTimeAsync(timeoutMs-1);expect(signal!.aborted).toBe(false);
+   await vi.advanceTimersByTimeAsync(1);await rejected;expect(signal!.aborted).toBe(true);
+  }finally{vi.useRealTimers();}
+ });
+ it('allows a Script to finish after the former one-second limit',async()=>{
+  vi.useFakeTimers();try{
+   const adapter=new ScriptActionExecutor(()=>new Promise(resolve=>setTimeout(()=>resolve({value:259}),1500)));
+   const result=adapter.execute(context());await vi.advanceTimersByTimeAsync(1500);expect(await result).toEqual({outputs:{value:259}});
+  }finally{vi.useRealTimers();}
+ });
+ it.each([0,-1,1.5,NaN,Infinity,null,'60000',2147483648])('rejects invalid configured deadlines without starting the backend: %s',async timeoutMs=>{
+  const backend=vi.fn();const original=context();await expect(new ScriptActionExecutor(backend).execute({...original,step:{...original.step,adapterConfig:{...original.step.adapterConfig,timeoutMs}}})).rejects.toMatchObject({code:'SCRIPT_INVALID_TIMEOUT'});expect(backend).not.toHaveBeenCalled();
  });
  it('cancels independently, aborts backend and rejects late completion',async()=>{
   const controller=new AbortController();let signal:AbortSignal|undefined;
   const adapter=new ScriptActionExecutor((_job,s)=>{signal=s;return new Promise(()=>{});});
   const promise=adapter.execute({...context(),signal:controller.signal});await Promise.resolve();controller.abort();
   await expect(promise).rejects.toMatchObject({code:'ACTION_CANCELLED'});expect(signal!.aborted).toBe(true);
+ });
+ it('preserves the shorter overall execution timeout and terminates its Script backend',async()=>{
+  vi.useFakeTimers();try{
+   let backendSignal:AbortSignal|undefined;
+   const runtime=createRuntime({scriptBackend:(_job,signal)=>{backendSignal=signal;return new Promise(()=>{});}});
+   const run=await runtime.execute({requestId:'overall-script-timeout',inputs:{},options:{timeoutMs:25},executionPackage:{schemaVersion:7,ordering:'routine',packageId:'script',executionContext:{scope:'flow',mode:'standalone'},target:{kind:'flow',id:'f',name:'f'},definitions:[{kind:'action',id:'script.compute',name:'Compute'}],requiredInputs:[],steps:[{...context().step,structuralAddress:{scope:'flow',segments:[{kind:'step',position:1}]}}]}});
+   await vi.advanceTimersByTimeAsync(30);const result=await run.result;
+   expect(result.state).toBe('failed');expect(result.error).toMatchObject({code:'ACTION_TIMEOUT',message:'Execution exceeded its timeout.'});expect(backendSignal?.aborted).toBe(true);
+  }finally{vi.useRealTimers();}
  });
  it('rejects oversized source and missing output instead of placeholders',async()=>{
   const adapter=new ScriptActionExecutor(async()=>({}));
