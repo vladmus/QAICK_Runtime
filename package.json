@@ -32,7 +32,7 @@
     "@qaick/executor": "file:local-packages/qaick-executor-0.4.15.tgz"
   },
   "devDependencies": {
-    "@qaick/http-executor": "file:local-packages/qaick-http-executor-0.2.30.tgz",
+    "@qaick/http-executor": "file:local-packages/qaick-http-executor-0.2.31.tgz",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0",
     "@qaick/contract": "file:local-packages/qaick-contract-0.7.7.tgz"

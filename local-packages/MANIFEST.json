@@ -17,11 +17,11 @@
   },
   {
     "name": "@qaick/http-executor",
-    "version": "0.2.30",
-    "file": "qaick-http-executor-0.2.30.tgz",
-    "sha256": "0911a7b7a51b12894725ea6e423a63f91e9d731fe85b5c9a23a5b31f6ae22df7",
-    "integrity": "sha512-R9xEERvWVbxN56CLG8MNZir8vcsSFWkNv4s40ZYBbUE+aQTutuQN/ahhHY39ML2Hp1Jk7werVyg3Oo1rV97NFQ==",
-    "sourceCommit": "1c0ec95526406adfe284f0b6fab9c6a34d1eec15"
+    "version": "0.2.31",
+    "file": "qaick-http-executor-0.2.31.tgz",
+    "sha256": "146f2f5c4859b86bc9dfdc9f9bfb32bf00a5bafe904a1893470680d25658df85",
+    "integrity": "sha512-XyXHSEDH5RE6WQN08uIWr+1X8s4UguwrIYCDzcqkbgWYH6fU7q8m0SpBIeKzBOAGdVP7CQ2AuqiUK9HkPmcvqg==",
+    "sourceCommit": "e09a142692dd43fb0207c389ad2322a579303bf0"
   },
   {
     "name": "@qaick/runtime",
