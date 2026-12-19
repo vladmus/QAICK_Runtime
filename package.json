@@ -1,6 +1,6 @@
 {
   "name": "@qaick/runtime",
-  "version": "0.4.17",
+  "version": "0.5.0",
   "description": "Host-neutral composition layer for QAick execution.",
   "type": "module",
   "files": [
@@ -33,13 +33,13 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@qaick/executor": "file:local-packages/qaick-executor-0.4.15.tgz"
+    "@qaick/executor": "file:local-packages/qaick-executor-0.5.0.tgz"
   },
   "devDependencies": {
-    "@qaick/http-executor": "file:local-packages/qaick-http-executor-0.2.31.tgz",
+    "@qaick/http-executor": "file:local-packages/qaick-http-executor-0.2.32.tgz",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0",
-    "@qaick/contract": "file:local-packages/qaick-contract-0.7.7.tgz"
+    "@qaick/contract": "file:local-packages/qaick-contract-0.8.0.tgz"
   },
   "private": true,
   "overrides": {

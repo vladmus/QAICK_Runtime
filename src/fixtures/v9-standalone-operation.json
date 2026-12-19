@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 8,
+  "schemaVersion": 9,
   "packageId": "standalone-op",
   "target": {
     "kind": "flow",
@@ -9,7 +9,7 @@
   "source": {
     "kind": "authoring",
     "id": "op",
-    "schemaVersion": 12,
+    "schemaVersion": 13,
     "contentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   "context": {
