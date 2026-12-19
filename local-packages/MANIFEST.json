@@ -25,10 +25,10 @@
   },
   {
     "name": "@qaick/runtime",
-    "version": "0.5.1",
-    "file": "qaick-runtime-0.5.1.tgz",
-    "sha256": "8f650f0137fd6e4cb89695d41c0dfa02cf80eca080c2298c3120c2eddfce4c01",
-    "integrity": "sha512-uznp0gVyqNr4SimZB/bWqYOLWpKxYsp5LDol3hrBEt0TfVbz3spyrvUthGqdP2kfM0zqxZwYP4S2GmlJlt7MJg==",
-    "sourceCommit": "2dd3e69f03c7c5bb8d2f59ed69fca0e5b02d1b95"
+    "version": "0.5.2",
+    "file": "qaick-runtime-0.5.2.tgz",
+    "sha256": "07869a0c90954200acab719c5b0d05f1f38fd461769bc3cb36370692c98442d4",
+    "integrity": "sha512-qwrZtFjZFUuuVMjGMfO9vjgT/Mt3DdTBrhagOLvufWzADIY7O9rSicQ8oYsK0zpDR+KlAe4tBP7RSorXZXbRJQ==",
+    "sourceCommit": "c9c72fc0ab5e11d654cc35d24f8f94d6504840bf"
   }
 ]
