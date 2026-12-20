@@ -1,34 +1,34 @@
 [
   {
     "name": "@qaick/contract",
-    "version": "0.8.3",
-    "file": "qaick-contract-0.8.3.tgz",
-    "sha256": "8b515a1e1f43e68c36a6abfbdf763395caa7375a571aa50b5225dcea273bb332",
-    "integrity": "sha512-q80FuYdVboKOMEORBwPl3reHAVVQPETqJB2FDewnc2YDar6Gm41iOMQBVOvG1DVTjSo0URRwIDcgm1OH8UO/eg==",
-    "sourceCommit": "23e4461682e8a6f8d9cf58659a25aa5d3ad89493"
+    "version": "0.8.4",
+    "file": "qaick-contract-0.8.4.tgz",
+    "sha256": "1664819b823253f3bd4405cb0c71846af96ed93d1ab4e16603a5a259e83bdb37",
+    "integrity": "sha512-rR2nplagXgJYa+aFth7RUyXnXhnDWCCZ/95qlDfLnBzVaW6arn3C7vKaGDB+bm0YbrGc7+rkyHYkV3hnCGCtuQ==",
+    "sourceCommit": "9da8dc18c2cc4d036c98641de5068ccafd18b0d3"
   },
   {
     "name": "@qaick/executor",
-    "version": "0.5.5",
-    "file": "qaick-executor-0.5.5.tgz",
-    "sha256": "98256285daa4f7352bca0c0da41dd13eeed573f53988f0176f92cae9f5447f75",
-    "integrity": "sha512-mrb7+jy0e1bK0udh+Q/OuwgxClcIT9SfJrKoSvuSRuomI8bsHhs940R4lB7m0RqvscSwYUphV8lF+T0hlHImxQ==",
-    "sourceCommit": "f91317953642973e8fc9807391557c4896926baa"
+    "version": "0.5.6",
+    "file": "qaick-executor-0.5.6.tgz",
+    "sha256": "2eb28f9913b86b20670fe5b17e0b00607c046a0099f7cd47aad81a41b2c47747",
+    "integrity": "sha512-NGBLfeZLL9qg0ehuFX8P/CdBAQpXjgxeABhfhAtkJcohtOn5QVITnnHTAA1RKcGxP//4p5J1F0hTz3395Hzm4w==",
+    "sourceCommit": "5b48ed143a11b6002123fad0bd07cd8e1cb46c0f"
   },
   {
     "name": "@qaick/http-executor",
-    "version": "0.2.38",
-    "file": "qaick-http-executor-0.2.38.tgz",
-    "sha256": "b40cd70f7528d9d52bfee79671f6fb0ff320aeb705f346215fda719818dc4d2b",
-    "integrity": "sha512-mkcC4ojL+nSzlp1Qg06QHR/jyVah/jWT371ChBncRz59pYOXEs5733q+CAouFYxtNlYlmB5neo5X5LMQqpDxJQ==",
-    "sourceCommit": "30824de669e0926fa540a1ef76cf742553d0abca"
+    "version": "0.2.39",
+    "file": "qaick-http-executor-0.2.39.tgz",
+    "sha256": "651bc7bb84315c49ec36d78dac575dd75adae9f3cfffd361958e12e6d93a32a1",
+    "integrity": "sha512-pQKPdxVvZmG5WgEEsORCDRf8corCey011eZfWGYCEYoNFG8u7SJvdczISJJRXEPeJJb7tLz2eMAxc9c7eV4UUA==",
+    "sourceCommit": "e2e27de89b71e09eeb3a24228a6a3248ea508f5a"
   },
   {
     "name": "@qaick/runtime",
-    "version": "0.5.6",
-    "file": "qaick-runtime-0.5.6.tgz",
-    "sha256": "d5047ec0e788b479e078868929e1f29757ce6f5e0fa59a59bb58239d9dab9ab1",
-    "integrity": "sha512-c8KJ1km2K9QpDppaD/xEhvJHwaWhtNS2CN+yfRM1tkRSfrNnNYJ1XsjOBIMFUAmqOsIheya41zwRFa9Qs09AAg==",
-    "sourceCommit": "7a2ab1d41355c720650337bb38659eda572da8c6"
+    "version": "0.5.7",
+    "file": "qaick-runtime-0.5.7.tgz",
+    "sha256": "e575cc4faadf60a50a3613ede03d32bd3a11c7659cf58a239715b18f88edb011",
+    "integrity": "sha512-R4zm6NDMVhJbVXQPQdqL1ji29UOq0hvAxhdjoCovcNROZCaXE5KrFkfQ25z8iggRBIV8p52G4ZavRHEsaKW1ww==",
+    "sourceCommit": "47108e742d8abf1cc2078e853bd9a2679f8bcd0b"
   }
 ]
