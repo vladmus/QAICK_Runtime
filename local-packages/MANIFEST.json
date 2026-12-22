@@ -126,5 +126,13 @@
     "sha256": "4c77cb1382e7b81f64f5ac829426b3caa85352a1efc838b1100c73885e4283b6",
     "integrity": "sha512-Zs0Xld+UsiuPwh27YGUcuVoNZ+oKLaB3B/ZY19R0u9+IYT+usYIQaNW9FRAWtVKZRVtfW3bkCQ9bCpHVB11/nw==",
     "sourceCommit": "759bd072435f3fffaa3430c767bf5271babe3d10"
+  },
+  {
+    "name": "@qaick/runtime",
+    "version": "0.5.11",
+    "file": "qaick-runtime-0.5.11.tgz",
+    "sha256": "b5e8c1e9db8a9537ad8ee24019e03e4979f4af95d43b8b53ca185863edc3d26f",
+    "integrity": "sha512-EzNJM0pml9GvyIzV/OflPBFezme/frtpJeDdNbrDGVRzO7LFobIsd5UJyXGZbe6AgnHLM678B2o4OUKI2B32+g==",
+    "sourceCommit": "27533e889e2c15a51b5c862870a62fac92aba6ce"
   }
 ]
