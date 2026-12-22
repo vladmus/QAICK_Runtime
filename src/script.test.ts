@@ -1,3 +1,4 @@
+import {scenario} from '@qaick/contract/fixtures/scenario.mjs';
 import {describe,expect,it,vi} from 'vitest';
 import {ScriptActionExecutor,scriptJsonIssue,scriptResultIssue,SCRIPT_WORKER_SOURCE} from './script.js';
 import {createRuntime} from './runtime.js';
@@ -52,7 +53,7 @@ describe('shared script adapter',()=>{
   vi.useFakeTimers();try{
    let backendSignal:AbortSignal|undefined;
    const runtime=createRuntime({scriptBackend:(_job,signal)=>{backendSignal=signal;return new Promise(()=>{});}});
-   const run=await runtime.execute({requestId:'overall-script-timeout',inputs:{},options:{timeoutMs:25},executionPackage:{schemaVersion:7,ordering:'routine',packageId:'script',executionContext:{scope:'flow',mode:'standalone'},target:{kind:'flow',id:'f',name:'f'},definitions:[{kind:'action',id:'script.compute',name:'Compute'}],requiredInputs:[],steps:[{...context().step,structuralAddress:{scope:'flow',segments:[{kind:'step',position:1}]}}]}});
+   const run=await runtime.execute({requestId:'overall-script-timeout',inputs:{},options:{timeoutMs:25},executionPackage:scenario({kind:'flow',id:'f',name:'f'},[{...context().step,structuralAddress:{scope:'flow',segments:[{kind:'step',position:1}]}}],{packageId:'script',requiredInputs:[]})});
    await vi.advanceTimersByTimeAsync(30);const result=await run.result;
    expect(result.state).toBe('failed');expect(result.error).toMatchObject({code:'ACTION_TIMEOUT',message:'Execution exceeded its timeout.'});expect(backendSignal?.aborted).toBe(true);
   }finally{vi.useRealTimers();}
@@ -64,7 +65,7 @@ describe('shared script adapter',()=>{
  });
  it('registers unsupported script dispatch in default Runtime, distinct from static execution',async()=>{
   const address={scope:'flow' as const,segments:[{kind:'step' as const,position:1}]};
-  const run=await createRuntime().execute({requestId:'headless-script',inputs:{},executionPackage:{schemaVersion:7,ordering:'routine',packageId:'script',executionContext:{scope:'flow',mode:'standalone'},target:{kind:'flow',id:'f',name:'f'},definitions:[{kind:'action',id:'script.compute',name:'Compute'}],requiredInputs:[],steps:[{...context().step,structuralAddress:address}]}});
+  const run=await createRuntime().execute({requestId:'headless-script',inputs:{},executionPackage:scenario({kind:'flow',id:'f',name:'f'},[{...context().step,structuralAddress:address}],{packageId:'script',requiredInputs:[]})});
   const result=await run.result;expect(result.state).toBe('failed');expect(result.steps[0].error?.code).toBe('UNSUPPORTED_SCRIPT_EXECUTION');
  });
  it('Worker program validates before posting results and defines only run(args)',()=>{expect(SCRIPT_WORKER_SOURCE).toContain('scriptResultIssue(result, outputNames)');expect(SCRIPT_WORKER_SOURCE).toContain('new Function');});

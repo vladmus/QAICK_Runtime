@@ -1,3 +1,4 @@
+import {scenario} from '@qaick/contract/fixtures/scenario.mjs';
 import { describe, expect, it } from 'vitest';
 import type { ActionExecutor } from '@qaick/executor';
 import { createRuntime } from './runtime.js';
@@ -20,17 +21,7 @@ describe('QAick Runtime composition', () => {
       execute: async context => ({ outputs: { echoed: context.inputs.value } }),
     };
     const runtime = createRuntime({ actionExecutors: [action] });
-    const executionPackage = {
-      schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-      packageId: 'runtime-composition',
-      target: { kind: 'flow' as const, id: 'flow', name: 'Runtime Flow' },
-      definitions: [
-        { id: 'flow', kind: 'flow' as const, name: 'Runtime Flow' },
-        { id: 'runtime.echo', kind: 'action' as const, name: 'Echo' },
-      ],
-      requiredInputs: [],
-      steps: [{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'echo', name: 'Echo', action: 'runtime.echo', staticInputs: { value: 'hello' }, output: { echoed: 'value' } }],
-    };
+    const executionPackage = scenario({ kind: 'flow' as const, id: 'flow', name: 'Runtime Flow' },[{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'echo', name: 'Echo', action: 'runtime.echo', staticInputs: { value: 'hello' }, output: { echoed: 'value' } }],{packageId:'runtime-composition',requiredInputs:[]});
 
     const run = await runtime.execute({ requestId: 'runtime-composition', executionPackage, inputs: {} });
     const result = await run.result;
@@ -47,11 +38,7 @@ describe('QAick Runtime composition', () => {
     }] });
     const run = await runtime.execute({
       requestId: 'runtime-execution-key',
-      executionPackage: {
-        schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const}, packageId: 'runtime-execution-key', target: { kind: 'flow', id: 'flow', name: 'Execution Key' },
-        definitions: [{ id: 'runtime.execution-key', kind: 'action', name: 'Execution Key' }],
-        steps: [{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'key', name: 'Execution Key', action: 'runtime.execution-key', output: {} }], requiredInputs: [],
-      },
+      executionPackage: scenario({ kind: 'flow', id: 'flow', name: 'Execution Key' },[{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'key', name: 'Execution Key', action: 'runtime.execution-key', output: {} }],{packageId:'runtime-execution-key',requiredInputs:[]}),
       inputs: {}, runtimeValues: { environment: 'test' },
     });
     const result = await run.result;
@@ -65,17 +52,7 @@ describe('QAick Runtime composition', () => {
       execute: async () => ({ outputs: { ok: true } }),
     };
     const runtime = createRuntime({ actionExecutors: [action] });
-    const executionPackage = {
-      schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-      packageId: 'runtime-controls',
-      target: { kind: 'flow' as const, id: 'flow', name: 'Runtime Flow' },
-      definitions: [
-        { id: 'flow', kind: 'flow' as const, name: 'Runtime Flow' },
-        { id: 'runtime.controlled', kind: 'action' as const, name: 'Controlled' },
-      ],
-      requiredInputs: [],
-      steps: [{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'controlled', name: 'Controlled', action: 'runtime.controlled', output: { ok: true } }],
-    };
+    const executionPackage = scenario({ kind: 'flow' as const, id: 'flow', name: 'Runtime Flow' },[{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'controlled', name: 'Controlled', action: 'runtime.controlled', output: { ok: true } }],{packageId:'runtime-controls',requiredInputs:[]});
     const run = await runtime.execute({ requestId: 'runtime-controls', executionPackage, inputs: {} });
     const events = [];
     for await (const event of runtime.events('runtime-controls')) events.push(event);
@@ -87,24 +64,14 @@ describe('QAick Runtime composition', () => {
 
   it('returns a stable terminal failure for an unsupported action', async () => {
     const runtime = createRuntime();
-    const executionPackage = {
-      schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-      packageId: 'runtime-unsupported-action',
-      target: { kind: 'flow' as const, id: 'flow', name: 'Runtime Flow' },
-      definitions: [
-        { id: 'flow', kind: 'flow' as const, name: 'Runtime Flow' },
-        { id: 'missing.action', kind: 'action' as const, name: 'Missing Action' },
-      ],
-      requiredInputs: [],
-      steps: [{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'missing', name: 'Missing', action: 'missing.action', output: {} }],
-    };
+    const executionPackage = scenario({ kind: 'flow' as const, id: 'flow', name: 'Runtime Flow' },[{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'missing', name: 'Missing', action: 'missing.action', output: {} }],{packageId:'runtime-unsupported-action',requiredInputs:[]});
 
     const run = await runtime.execute({ requestId: 'runtime-unsupported-action', executionPackage, inputs: {} });
     const first = await run.result;
     const second = await runtime.result('runtime-unsupported-action');
 
     expect(first.state).toBe('failed');
-    expect(first.error?.code).toBe('UNSUPPORTED_ACTION');
+    expect(first.issues?.[0].code).toBe('UNSUPPORTED_SCOPE_CAPABILITY');
     expect(second).toEqual(first);
   });
 });

@@ -9,9 +9,6 @@ import type {
   ExecutorConfiguration,
   ExecutorRequest,
   ExecutorRun,
-  ExecutorRequestV9,
-  ExecutorRunV9,
-  AcceptedExecutorRequest,
   AcceptedExecutorEvent,
   AcceptedExecutorResult,
   ActReplayTarget,
@@ -45,8 +42,6 @@ export interface QaickRuntime {
   /** Optional for compatibility with Executor implementations used as local adapters. */
   info?(): RuntimeInfo;
   execute(request: ExecutorRequest): Promise<ExecutorRun>;
-  execute(request: ExecutorRequestV9): Promise<ExecutorRunV9>;
-  execute(request: AcceptedExecutorRequest): Promise<ExecutorRun | ExecutorRunV9>;
   cancel(requestId: string): Promise<void>;
   control(requestId: string, command: ControlCommand): Promise<void>;
   controlState(requestId: string): ExecutionControlState | undefined;
@@ -76,9 +71,7 @@ class ComposedQaickRuntime implements QaickRuntime {
   }
 
   execute(request: ExecutorRequest): Promise<ExecutorRun>;
-  execute(request: ExecutorRequestV9): Promise<ExecutorRunV9>;
-  execute(request: AcceptedExecutorRequest): Promise<ExecutorRun | ExecutorRunV9>;
-  execute(request: AcceptedExecutorRequest): Promise<ExecutorRun | ExecutorRunV9> {
+  execute(request: ExecutorRequest): Promise<ExecutorRun> {
     return this.executor.execute(request);
   }
   cancel(requestId: string): Promise<void> { return this.executor.cancel(requestId); }

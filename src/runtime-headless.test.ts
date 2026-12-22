@@ -1,22 +1,12 @@
+import {scenario} from '@qaick/contract/fixtures/scenario.mjs';
 import { describe, expect, it } from 'vitest';
 import type { ActionExecutor } from '@qaick/executor';
 import { createRuntime } from './runtime.js';
 
-const flow = {
-  schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-  packageId: 'runtime-headless',
-  target: { kind: 'flow' as const, id: 'flow', name: 'Headless Flow' },
-  definitions: [
-    { id: 'flow', kind: 'flow' as const, name: 'Headless Flow' },
-    { id: 'headless.first', kind: 'action' as const, name: 'First' },
-    { id: 'headless.second', kind: 'action' as const, name: 'Second' },
-  ],
-  requiredInputs: ['customerId'],
-  steps: [
+const flow = scenario({ kind: 'flow' as const, id: 'flow', name: 'Headless Flow' },[
     { structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'first', name: 'First', action: 'headless.first', bindings: { customerId: {type:'input' as const,path:['customerId']} }, output: { paymentId: 'PAY-1' } },
     { structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:2}]}, id: 'second', name: 'Second', action: 'headless.second', bindings: { paymentId: {type:'hierarchy-output' as const,address:{scope:'flow' as const,segments:[{kind:'step' as const,position:1}]},iterations:[],outputName:'paymentId'} }, output: { status: 'APPROVED' } },
-  ],
-};
+  ],{packageId:'runtime-headless',requiredInputs:['customerId']});
 
 describe('QAick Runtime headless acceptance', () => {
   it('resolves inputs and step bindings with ordered terminal events', async () => {
@@ -46,20 +36,14 @@ describe('QAick Runtime headless acceptance', () => {
       execute: async context => ({ outputs: { seen: context.inputs.customerId } }),
     };
     const runtime = createRuntime({ actionExecutors: [action] });
-    const executionPackage = {
-      ...flow,
-      packageId: 'runtime-nested-operation',
-      requiredInputs: ['customerId'],
-      definitions: [...flow.definitions.slice(0, 1), { id: 'headless.nested', kind: 'action' as const, name: 'Nested Action' }],
-      steps: [{
+    const executionPackage = scenario(flow.target,[{
         structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'operation',
         name: 'Nested Operation',
-        kind: 'operation' as const,
+        kind: 'operation' as const,bindings:{customerId:{type:'input',path:['customerId']}},
         action: 'operation',
         output: {},
         children: [{ structuralAddress:{scope:'flow' as const,segments:[{kind:'step' as const,position:1},{kind:'body' as const},{kind:'step' as const,position:1}]},id: 'nested', name: 'Nested Action', action: 'headless.nested', bindings: { customerId: {type:'input' as const,path:['customerId']} }, output: { seen: 'C-1' } }],
-      }],
-    };
+      }],{packageId:'runtime-nested-operation',requiredInputs:['customerId']});
 
     const run = await runtime.execute({ requestId: 'runtime-nested-operation', executionPackage, inputs: { customerId: 'C-1' } });
     const result = await run.result;
@@ -82,17 +66,11 @@ describe('QAick Runtime headless acceptance', () => {
       },
     };
     const runtime = createRuntime({ actionExecutors: [action] });
-    const executionPackage = {
-      ...flow,
-      packageId: 'runtime-retry',
-      requiredInputs: [],
-      definitions: [...flow.definitions.slice(0, 1), { id: 'headless.retry', kind: 'action' as const, name: 'Retry' }],
-      steps: [{ ...flow.steps[0], action: 'headless.retry', bindings: {} }],
-    };
+    const executionPackage = scenario(flow.target,[{ id:'test',name:'Test',output:{},structuralAddress:{scope:'flow',segments:[{kind:'step',position:1}]}, action: 'headless.retry', bindings: {} }],{packageId:'runtime-retry',requiredInputs:[]});
 
     const run = await runtime.execute({ requestId: 'runtime-retry', executionPackage, inputs: {} });
     expect((await run.result).state).toBe('failed');
-    const target = {structuralAddress:executionPackage.steps[0].structuralAddress,iterations:[]};
+    const target = {structuralAddress:executionPackage.context.nodes[1].originalAddress!,iterations:[]};
     const replay = await runtime.retryAction('runtime-retry', target);
     expect((await replay.result).state).toBe('completed');
     expect((await runtime.result('runtime-retry')).state).toBe('failed');
@@ -111,13 +89,7 @@ describe('QAick Runtime headless acceptance', () => {
         }),
       }],
     });
-    const executionPackage = {
-      ...flow,
-      packageId: 'runtime-cancel',
-      requiredInputs: [],
-      definitions: [...flow.definitions.slice(0, 1), { id: 'headless.wait', kind: 'action' as const, name: 'Wait' }],
-      steps: [{ ...flow.steps[0], action: 'headless.wait', bindings: {} }],
-    };
+    const executionPackage = scenario(flow.target,[{ id:'test',name:'Test',output:{},structuralAddress:{scope:'flow',segments:[{kind:'step',position:1}]}, action: 'headless.wait', bindings: {} }],{packageId:'runtime-cancel',requiredInputs:[]});
 
     const run = await runtime.execute({ requestId: 'runtime-cancel', executionPackage, inputs: {} });
     await runtime.cancel('runtime-cancel');

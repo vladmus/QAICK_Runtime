@@ -1,3 +1,4 @@
+import {scenario} from '@qaick/contract/fixtures/scenario.mjs';
 import { createServer, type Server } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
 import { HttpActionExecutor } from '@qaick/http-executor';
@@ -22,27 +23,17 @@ describe('QAick Runtime Node HTTP composition', () => {
       },
     };
     const runtime = createRuntime({ actionExecutors: [new HttpActionExecutor(transport)] });
-    const executionPackage = {
-      schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-      packageId: 'runtime-cookie-session',
-      target: { kind: 'flow' as const, id: 'flow', name: 'Cookie Session' },
-      definitions: [
-        { id: 'http.auth', kind: 'action' as const, name: 'Auth' },
-        { id: 'http.payment', kind: 'action' as const, name: 'Payment' },
-      ],
-      steps: [
+    const executionPackage = scenario({ kind: 'flow' as const, id: 'flow', name: 'Cookie Session' },[
         { structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'auth', name: 'Auth', action: 'http.auth', output: { cookies: null }, staticInputs: { url: 'https://example.test/auth', method: 'POST' } },
         { structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:2}]}, id: 'payment', name: 'Payment', action: 'http.payment', output: {}, dependsOn: ['auth'], bindings: { cookies: {type:'hierarchy-output' as const,address:{scope:'flow' as const,segments:[{kind:'step' as const,position:1}]},iterations:[],outputName:'cookies'} }, staticInputs: { url: 'https://example.test/payment', method: 'POST', cookies: '{{inputs.cookies}}' } },
-      ],
-      requiredInputs: [],
-    };
+      ],{packageId:'runtime-cookie-session',requiredInputs:[]});
 
     const firstRun = await runtime.execute({ requestId: 'runtime-cookie-a', executionPackage, inputs: {} });
     expect((await firstRun.result).state).toBe('completed');
 
-    const { dependsOn: _dependsOn, ...paymentOnlyStep } = executionPackage.steps[1];
-    const secondRun = await runtime.execute({
-      requestId: 'runtime-cookie-b', executionPackage: { ...executionPackage, steps: [paymentOnlyStep], omittedOccurrences:[{address:executionPackage.steps[0].structuralAddress,reason:'isolated diagnostic'}] }, inputs: {}, });
+    const isolated=structuredClone(executionPackage);
+    isolated.selection.root={kind:'occurrence',key:isolated.nodes[1].occurrence};
+    const secondRun=await runtime.execute({requestId:'runtime-cookie-b',executionPackage:isolated,inputs:{}});
     expect((await secondRun.result).state).toBe('failed');
     expect(observedCookies).toEqual([undefined, 'session=runtime-session']);
   });
@@ -69,24 +60,14 @@ describe('QAick Runtime Node HTTP composition', () => {
     const runtime = createRuntime({
       actionExecutors: [new HttpActionExecutor(new NodeHttpTransport())],
     });
-    const executionPackage = {
-      schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-      packageId: 'runtime-http-composition',
-      target: { kind: 'flow' as const, id: 'flow', name: 'Runtime HTTP Flow' },
-      definitions: [
-        { id: 'flow', kind: 'flow' as const, name: 'Runtime HTTP Flow' },
-        { id: 'http.request', kind: 'action' as const, name: 'HTTP Request' },
-      ],
-      requiredInputs: [],
-      steps: [{
+    const executionPackage = scenario({ kind: 'flow' as const, id: 'flow', name: 'Runtime HTTP Flow' },[{
         structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'load-orders',
         name: 'Load orders',
         action: 'http.request',
         staticInputs: { url: `http://127.0.0.1:${address.port}/orders`, method: 'GET' },
         adapterConfig: { responseFields: { firstOrderId: '$.orders[0].id' } },
         output: { body: 'body', firstOrderId: 'firstOrderId', headers: 'headers' },
-      }],
-    };
+      }],{packageId:'runtime-http-composition',requiredInputs:[]});
 
     const run = await runtime.execute({
       requestId: 'runtime-http-composition',
@@ -135,17 +116,7 @@ describe('QAick Runtime Node HTTP composition', () => {
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('Test server did not expose a port.');
     const runtime = createRuntime({ actionExecutors: [new HttpActionExecutor(new NodeHttpTransport())] });
-    const packageFor = (path: string, staticInputs: Record<string, unknown>, adapterConfig?: Record<string, unknown>) => ({
-      schemaVersion: 7 as const, ordering: 'routine' as const, executionContext: {scope:'flow' as const,mode:'standalone' as const},
-      packageId: `runtime-http-${path.slice(1)}`,
-      target: { kind: 'flow' as const, id: 'flow', name: 'Runtime HTTP Flow' },
-      definitions: [
-        { id: 'flow', kind: 'flow' as const, name: 'Runtime HTTP Flow' },
-        { id: 'http.request', kind: 'action' as const, name: 'HTTP Request' },
-      ],
-      requiredInputs: [],
-      steps: [{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'request', name: 'Request', action: 'http.request', staticInputs, ...(adapterConfig ? {adapterConfig}:{}), output: {} }],
-    });
+    const packageFor = (path: string, staticInputs: Record<string, unknown>, adapterConfig?: Record<string, unknown>) => (scenario({ kind: 'flow' as const, id: 'flow', name: 'Runtime HTTP Flow' },[{ structuralAddress: {scope:'flow' as const,segments:[{kind:'step' as const,position:1}]}, id: 'request', name: 'Request', action: 'http.request', staticInputs, ...(adapterConfig ? {adapterConfig}:{}), output: {} }],{packageId:`runtime-http-${path.slice(1)}`,requiredInputs:[]}));
     const baseUrl = `http://127.0.0.1:${address.port}`;
 
     const postRun = await runtime.execute({
