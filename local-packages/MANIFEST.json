@@ -30,5 +30,37 @@
     "sha256": "e575cc4faadf60a50a3613ede03d32bd3a11c7659cf58a239715b18f88edb011",
     "integrity": "sha512-R4zm6NDMVhJbVXQPQdqL1ji29UOq0hvAxhdjoCovcNROZCaXE5KrFkfQ25z8iggRBIV8p52G4ZavRHEsaKW1ww==",
     "sourceCommit": "47108e742d8abf1cc2078e853bd9a2679f8bcd0b"
+  },
+  {
+    "name": "@qaick/contract",
+    "version": "0.8.6",
+    "file": "qaick-contract-0.8.6.tgz",
+    "sha256": "0308efa634e485c0c675dacd54146ed2a194bfd7b03245db71c39a877e66c13f",
+    "integrity": "sha512-dLfm2CtwOufhwPFp/zZpq3cKDMPNpK1ITJbUwdzXgcUNZN6nACIa6vuoR8pWMvB0DWtqM5TeP+KoHpo9tP9ycw==",
+    "sourceCommit": "b71301d9f590ef1259a0c9f0c80159c75b85335f"
+  },
+  {
+    "name": "@qaick/executor",
+    "version": "0.5.8",
+    "file": "qaick-executor-0.5.8.tgz",
+    "sha256": "15bbfe6ced16c62ea5bb32187fc5de135fa29111fe70aa4b38b6b75e8244a8d1",
+    "integrity": "sha512-YY9gALC6iN6T/o514oY+ApM0oupGtJq+PiOs19QkiIQOMQ3KlTFVIwhx9cteAt+4qh4YR+gG9Bmlsd1iicVtUQ==",
+    "sourceCommit": "5e6ade0eb174f468f63e9bc1286425d940fa62ba"
+  },
+  {
+    "name": "@qaick/http-executor",
+    "version": "0.2.41",
+    "file": "qaick-http-executor-0.2.41.tgz",
+    "sha256": "a9c3a5791458c5a378dd64af91e44abb75ca9fbec4641581e38e6c828ff619b0",
+    "integrity": "sha512-Jd1C3pWJXRMlpvgzcef33uLDm4pvL6aNTwdKEzOg1HrOPuKQhNPtrESy56HzM8HvzGf9eufJdtT2FMeykA/ByQ==",
+    "sourceCommit": "8a4951ff15782806ae3b4af1343b90aae36cdd71"
+  },
+  {
+    "name": "@qaick/runtime",
+    "version": "0.5.9",
+    "file": "qaick-runtime-0.5.9.tgz",
+    "sha256": "61f7424b58dd5d473ccec582e441af5bc34839ef19c05c2904a2e39ed6584e81",
+    "integrity": "sha512-RB5ilniwuF1dqUlxh3SWBkQwamti0xlKuvN7wj3AjZBSalNzewUSfedlRpajS9PChW5en2KIXEwt+tHlJKJ/Wg==",
+    "sourceCommit": "0be74db66dc0ade62895276ace433e0e6d3fd53e"
   }
 ]
