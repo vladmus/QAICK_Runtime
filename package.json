@@ -39,7 +39,7 @@
     "@qaick/http-executor": "file:local-packages/qaick-http-executor-0.2.44.tgz",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0",
-    "@qaick/contract": "file:local-packages/qaick-contract-0.8.12.tgz"
+    "@qaick/contract": "file:local-packages/qaick-contract-0.8.13.tgz"
   },
   "private": true,
   "overrides": {

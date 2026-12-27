@@ -174,5 +174,13 @@
     "sha256": "e7ed93150a37b3910399723e0f03c03b8f55120aeb8017012352431ed9ce18db",
     "integrity": "sha512-t4LXuXo4HxpBgGCkahBdvYoIcLWSBEdBqMuWIMd+yekJlj+GP+HmQHnVYh02MzSb+31dBH1ujPjzZACyFKLbkQ==",
     "sourceCommit": "0b8a43c9fd2cfe755d63d226e212e085fc1228ef"
+  },
+  {
+    "name": "@qaick/contract",
+    "version": "0.8.13",
+    "file": "qaick-contract-0.8.13.tgz",
+    "sha256": "2b03714fe1ee69a2f440a94d1d6ef48b3009c8cb95e974c44cb518cc735220d4",
+    "integrity": "sha512-nKoAcMiPUUhX3mqtNxmZkEB0/zV9VW35UIfukrjvMQDwTP1Nnps93BBujpD6Q65ElUdwVpkSgYoTF55UJDzXJw==",
+    "sourceCommit": "422ed02248d0da7d75a1925989a53c8b7535ee55"
   }
 ]
